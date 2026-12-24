@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>श्री दुर्गा सप्तशती | 3D Digital Book</title>
+
+  <!-- Google Fonts: Authentic Devanagari Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-deep: #140305;
+      --bg-maroon: #260609;
+      --crimson-cover-1: #5c0e17;
+      --crimson-cover-2: #4a0b12;
+      --crimson-cover-3: #2c0409;
+      --gold-light: #fef08a;
+      --gold-mid: #d9a742;
+      --gold-dark: #8f6315;
+      --parchment-light: #fdf5e1;
+      --parchment-warm: #fbf0d3;
+      --parchment-edge: #eed9b0;
+      --ink-dark: #2c1610;
+      --ink-crimson: #7a111a;
+      --font-scale: 1;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(217, 167, 66, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 18% 15%, rgba(155, 28, 44, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(155, 28, 44, 0.24) 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-maroon) 50%, #100204 100%);
+      color: #fdf5e1;
+      font-family: 'Noto Serif Devanagari', Georgia, serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle Mandala Aura Behind Book */
+    .mandala-bg {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.08;
+    }
+
+    .mandala-bg svg {
+      width: min(92vw, 680px);
+      height: min(92vw, 680px);
+      animation: slowSpin 110s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================================================
+       TOP BAR CONTROLS
+       ========================================================================= */
+    .top-bar {
+      position: relative;
+      z-index: 50;
+      width: 100%;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(18, 4, 6, 0.88);
+      border-bottom: 1px solid rgba(217, 167, 66, 0.32);
+      flex-shrink: 0;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 11.5px;
+      line-height: 1.2;
+      background: rgba(255, 245, 220, 0.08);
+      border: 1px solid rgba(217, 167, 66, 0.4);
+      color: #fde68a;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .tool-btn:hover {
+      background: rgba(217, 167, 66, 0.24);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(135deg, #d9a742 0%, #fef08a 100%);
+      color: #2b100a;
+      font-weight: 700;
+      border-color: #fef08a;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* Compact language pill bar (always accessible) */
+    .lang-bar {
+      position: relative;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      padding: 3.5px 10px;
+      font-size: 11px;
+    }
+
+    /* =========================================================================
+       3D BOOK STAGE & STRICT ZERO-BLEED STACKING
+       ========================================================================= */
+    .book-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px 12px;
+      perspective: 2200px;
+      overflow: hidden;
+    }
+
+    .book-frame {
+      position: relative;
+      width: min(94vw, 430px);
+      height: 100%;
+      max-height: 610px;
+      transform-style: preserve-3d;
+      /* Ensure a solid book base beneath pages */
+      border-radius: 8px 16px 16px 8px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Each page sheet sits inside the exact same rectangle.
+       ONLY the active page (and a currently flipping page) is visible.
+       All other pages have visibility: hidden and opacity: 0 to GUARANTEE ZERO BLEED-THROUGH. */
+    .page-sheet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 8px 16px 16px 8px;
+      background: var(--parchment-light);
+      overflow: hidden;
+    }
+
+    /* Active visible page */
+    .page-sheet.is-current {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+      transform: rotateY(0deg);
+    }
+
+    /* Turning animation: Next page flip out */
+    .page-sheet.is-flipping-out-next {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
+      z-index: 20;
+      animation: flipOutNext 0.58s cubic-bezier(0.55, 0.08, 0.68, 0.53) forwards;
+    }
+
+    /* Turning animation: Previous page flip in */
+    .page-sheet.is-flipping-in-prev {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
+      z-index: 20;
+      animation: flipInPrev 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flipOutNext {
+      0% {
+        transform: rotateY(0deg) translateZ(2px);
+        box-shadow: -2px 0 12px rgba(0, 0, 0, 0.25);
+      }
+      100% {
+        transform: rotateY(-108deg) translateZ(2px);
+        box-shadow: -18px 0 36px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    @keyframes flipInPrev {
+      0% {
+        transform: rotateY(-108deg) translateZ(2px);
+        box-shadow: -18px 0 36px rgba(0, 0, 0, 0.55);
+      }
+      100% {
+        transform: rotateY(0deg) translateZ(2px);
+        box-shadow: -2px 0 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    /* Opaque Page Faces */
+    .page-face,
+    .page-front,
+    .page-back {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      background-color: var(--parchment-light);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      border-radius: 8px 16px 16px 8px;
+    }
+
+    /* Inner Parchment Manuscript Styling (100% Solid Opaque) */
+    .parchment-page {
+      width: 100%;
+      height: 100%;
+      background-color: var(--parchment-light);
+      background-image: linear-gradient(
+        180deg,
+        #fdf5e1 0%,
+        #fbf0d3 55%,
+        #f6e6be 100%
+      );
+      opacity: 1;
+      color: var(--ink-dark);
+      padding: 12px 12px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Subtle physical spine crease on the left edge */
+    .parchment-page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 16px;
+      background: linear-gradient(
+        90deg,
+        rgba(70, 26, 12, 0.22) 0%,
+        rgba(70, 26, 12, 0.06) 55%,
+        rgba(70, 26, 12, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Double-Line Sacred Border */
+    .manuscript-border {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background-color: var(--parchment-light);
+      border: 2px solid #8c1922;
+      box-shadow: inset 0 0 0 3px var(--parchment-warm), inset 0 0 0 4.5px #c59532;
+      border-radius: 6px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-header {
+      text-align: center;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid rgba(197, 149, 50, 0.65);
+      flex-shrink: 0;
+    }
+
+    .page-subtitle {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #8c1922;
+      letter-spacing: 0.06em;
+      margin: 0 0 2px;
+    }
+
+    .page-title {
+      font-family: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #4a0b12;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    /* Scrollable only if user enlarges text with A+ */
+    .page-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 9px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(140, 25, 34, 0.4) transparent;
+    }
+
+    .page-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .page-body::-webkit-scrollbar-thumb {
+      background: rgba(140, 25, 34, 0.4);
+      border-radius: 999px;
+    }
+
+    .verse-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shloka-block {
+      margin: 0;
+    }
+
+    .shloka-text {
+      margin: 0;
+      font-family: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+      font-size: calc(13px * var(--font-scale));
+      line-height: 1.62;
+      color: #4a0e13;
+      text-align: center;
+      font-weight: 500;
+      white-space: pre-line;
+    }
+
+    .bhavarth-block {
+      background-color: #f3e4bf;
+      border-left: 3px solid #8c1922;
+      border-radius: 0 6px 6px 0;
+      padding: 6px 9px;
+    }
+
+    .bhavarth-text {
+      margin: 0;
+      font-family: 'Noto Sans Devanagari', 'Noto Serif Devanagari', sans-serif;
+      font-size: calc(11.2px * var(--font-scale));
+      line-height: 1.54;
+      color: #362015;
+      text-align: left;
+    }
+
+    .bhavarth-text strong {
+      color: #7a111a;
+      font-weight: 700;
+    }
+
+    .divider-ornament {
+      text-align: center;
+      color: #b58322;
+      font-size: 11px;
+      line-height: 1;
+      margin: 2px 0;
+      user-select: none;
+    }
+
+    .page-footer {
+      flex-shrink: 0;
+      padding-top: 6px;
+      margin-top: 6px;
+      border-top: 1px solid rgba(197, 149, 50, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #7a111a;
+    }
+
+    /* =========================================================================
+       HARDCOVER FRONT & BACK COVERS (100% Solid Royal Crimson)
+       ========================================================================= */
+    .cover-front,
+    .cover-back {
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      background-color: var(--crimson-cover-2);
+      background-image: radial-gradient(
+        circle at 50% 35%,
+        var(--crimson-cover-1) 0%,
+        var(--crimson-cover-2) 55%,
+        var(--crimson-cover-3) 100%
+      );
+      border: 3px solid #d9a742;
+      border-radius: 8px 16px 16px 8px;
+      box-shadow:
+        inset 0 0 0 8px #34050a,
+        inset 0 0 0 10px rgba(254, 240, 138, 0.78);
+      padding: 24px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .cover-top-mantra {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: #fef08a;
+      margin: 0;
+    }
+
+    .cover-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      my: auto;
+    }
+
+    .gold-foil {
+      background: linear-gradient(120deg, #b88723 0%, #fef08a 30%, #e0b24b 55%, #fff5be 78%, #9e7018 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldFlow 6s linear infinite;
+    }
+
+    @keyframes goldFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .cover-title {
+      font-family: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+      font-size: clamp(28px, 7.8vw, 38px);
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 4px 0 0;
+    }
+
+    .cover-divider {
+      width: 130px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #fef08a, transparent);
+      margin: 6px auto;
+    }
+
+    .cover-subtitle {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13px;
+      color: #fde68a;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .cover-tag {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 11.5px;
+      color: rgba(254, 240, 138, 0.85);
+      margin: 0;
+    }
+
+    .cover-prompt {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fef08a;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      background: rgba(0, 0, 0, 0.25);
+      margin: 0;
+      animation: pulsePrompt 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulsePrompt {
+      0%, 100% { opacity: 0.78; transform: translateX(0); }
+      50% { opacity: 1; transform: translateX(2px); }
+    }
+
+    /* Language Modes */
+    body.mode-sanskrit .bhavarth-block { display: none !important; }
+    body.mode-hindi .shloka-block { display: none !important; }
+
+    /* =========================================================================
+       BOTTOM NAVIGATION BAR (Safe Area Protected)
+       ========================================================================= */
+    .bottom-bar {
+      position: relative;
+      z-index: 50;
+      width: 100%;
+      padding: 8px 12px calc(12px + var(--safe-bottom));
+      background: rgba(18, 4, 6, 0.92);
+      border-top: 1px solid rgba(217, 167, 66, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bottom-inner {
+      width: min(100%, 440px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .page-counter {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fde68a;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .share-btn {
+      background: #15803d;
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+
+    .share-btn:hover {
+      background: #16a34a;
+    }
+
+    /* =========================================================================
+       TOC DRAWER / MODAL
+       ========================================================================= */
+    .toc-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .toc-backdrop.open {
+      display: flex;
+    }
+
+    .toc-panel {
+      width: min(92vw, 340px);
+      max-height: 78vh;
+      overflow-y: auto;
+      background: #2b060a;
+      border: 2px solid #d9a742;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .toc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(217, 167, 66, 0.35);
+    }
+
+    .toc-title {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .toc-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 10px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(217, 167, 66, 0.16);
+      color: #fde68a;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toc-item:hover,
+    .toc-item.active-item {
+      background: rgba(217, 167, 66, 0.22);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .toc-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body class="mode-both">
+
+  <!-- Faint Sacred Mandala Aura -->
+  <div class="mandala-bg" aria-hidden="true">
+    <svg viewBox="0 0 200 200" fill="none" stroke="#d9a742" stroke-width="0.7">
+      <circle cx="100" cy="100" r="90" />
+      <circle cx="100" cy="100" r="76" stroke-dasharray="3 3" />
+      <circle cx="100" cy="100" r="56" />
+      <circle cx="100" cy="100" r="34" />
+      <path d="M100 10 L110 42 L100 34 L90 42 Z" />
+      <path d="M100 190 L110 158 L100 166 L90 158 Z" />
+      <path d="M10 100 L42 110 L34 100 L42 90 Z" />
+      <path d="M190 100 L158 110 L166 100 L158 90 Z" />
+      <path d="M36 36 L62 54 L52 52 L54 62 Z" />
+      <path d="M164 36 L138 54 L148 52 L146 62 Z" />
+      <path d="M36 164 L62 146 L52 148 L54 138 Z" />
+      <path d="M164 164 L138 146 L148 148 L146 138 Z" />
+    </svg>
+  </div>
+
+  <!-- Top Toolbar -->
+  <header class="top-bar">
+    <div class="top-left">
+      <button id="tocBtn" class="tool-btn" type="button">☰ अनुक्रमणिका</button>
+    </div>
+    <div class="top-right">
+      <button id="fontDecBtn" class="tool-btn" type="button" title="फ़ॉन्ट छोटा करें">A-</button>
+      <button id="fontIncBtn" class="tool-btn" type="button" title="फ़ॉन्ट बड़ा करें">A+</button>
+      <button id="bellBtn" class="tool-btn" type="button" title="मंदिर घंटी ध्वनि">🔔</button>
+    </div>
+  </header>
+
+  <!-- Compact Language Mode Selector -->
+  <div class="lang-bar" role="group" aria-label="भाषा विकल्प">
+    <button data-mode="both" class="tool-btn lang-btn mode-btn active" type="button">संस्कृत + हिन्दी</button>
+    <button data-mode="sanskrit" class="tool-btn lang-btn mode-btn" type="button">केवल संस्कृत</button>
+    <button data-mode="hindi" class="tool-btn lang-btn mode-btn" type="button">केवल हिन्दी</button>
+  </div>
+
+  <!-- 3D Book Stage -->
+  <main class="book-stage">
+    <div id="bookFrame" class="book-frame" aria-live="polite">
+      <!-- All 10 completely opaque page sheets injected via JavaScript -->
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Bar (Safe Area Protected) -->
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <button id="prevBtn" class="tool-btn" type="button">‹ पिछला</button>
+      <span id="pageCounter" class="page-counter">पृष्ठ 1 / 10</span>
+      <button id="nextBtn" class="tool-btn" type="button">अगला ›</button>
+      <a id="whatsappBtn" class="tool-btn share-btn" href="#" target="_blank" rel="noopener noreferrer">
+        📲 शेयर
+      </a>
+    </div>
+  </footer>
+
+  <!-- Table of Contents Modal -->
+  <div id="tocBackdrop" class="toc-backdrop" role="dialog" aria-modal="true" aria-label="अनुक्रमणिका">
+    <div class="toc-panel">
+      <div class="toc-header">
+        <span class="toc-title">विषय-सूची (अनुक्रमणिका)</span>
+        <button id="closeTocBtn" class="tool-btn" type="button">✕ बंद करें</button>
+      </div>
+      <div id="tocList"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT 10-PAGE SACRED CONTENT (Devanagari Sanskrit + Hindi Bhavarth)
+    // =========================================================================
+    const PAGES = [
+      {
+        type: 'cover',
+        tocLabel: '१. मुखपृष्ठ (Front Cover)'
+      },
+      {
+        type: 'content',
+        pageNum: 2,
+        tocLabel: '२. मंगलाचरण एवं दुर्गा ध्यानम्',
+        subtitle: '॥ श्री गणेशाय नमः ॥',
+        title: 'मंगलाचरण एवं दुर्गा ध्यानम्',
+        sections: [
+          {
+            shloka: 'सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।\nशरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥',
+            bhavarth: 'हे नारायणि! तुम सब प्रकार के मङ्गलों में मङ्गल हो, कल्याणस्वरूपा शिवा हो, सब पुरुषार्थों को सिद्ध करने वाली हो, शरणागतों की रक्षा करने वाली तीन नेत्रों वाली गौरी हो; तुम्हें बार-बार नमस्कार है।'
+          },
+          {
+            shloka: 'या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता ।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥',
+            bhavarth: 'जो देवी सभी प्राणियों में शक्ति रूप से स्थित हैं, उन जगदम्बा को बारम्बार नमस्कार है।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 3,
+        tocLabel: '३. देवी कवचम्',
+        subtitle: '॥ ॐ नमश्चण्डिकायै ॥',
+        title: 'देवी कवचम्',
+        sections: [
+          {
+            shloka: 'प्रथमं शैलपुत्री च द्वितीयं ब्रह्मचारिणी ।\nतृतीयं चन्द्रघण्टेति कूष्माण्डेति चतुर्थकम् ॥\nपञ्चमं स्कन्दमातेति षष्ठं कात्यायनीति च ।\nसप्तमं कालरात्रीति महागौरीति चाष्टमम् ॥\nनवमं सिद्धिदात्री च नवदुर्गाः प्रकीर्तिताः ॥',
+            bhavarth: 'प्रथम शैलपुत्री, द्वितीय ब्रह्मचारिणी, तृतीय चन्द्रघण्टा, चतुर्थ कूष्माण्डा, पञ्चम स्कन्दमाता, षष्ठ कात्यायनी, सप्तम कालरात्रि, अष्टम महागौरी और नवम सिद्धिदात्री—ये देवी के नौ रूप नवदुर्गा कहलाते हैं।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 4,
+        tocLabel: '४. अर्गला स्तोत्रम्',
+        subtitle: '॥ श्री जगदम्बार्पणमस्तु ॥',
+        title: 'अर्गला स्तोत्रम्',
+        sections: [
+          {
+            shloka: 'जयन्ती मङ्गला काली भद्रकाली कपालिनी ।\nदुर्गा क्षमा शिवा धात्री स्वाहा स्वधा नमोऽस्तु ते ॥',
+            bhavarth: 'जयन्ती, मङ्गला, काली, भद्रकाली, कपालिनी, दुर्गा, क्षमा, शिवा, धात्री, स्वाहा और स्वधा—इन नामों से प्रसिद्ध जगदम्बा को नमस्कार है।'
+          },
+          {
+            shloka: 'रूपं देहि जयं देहि यशो देहि द्विषो जहि ।\nदेहि सौभाग्यमारोग्यं देहि मे परमं सुखम् ॥',
+            bhavarth: 'हे माँ! मुझे सौन्दर्य, विजय और यश दो, मेरे शत्रुओं (विकारों) का नाश करो तथा मुझे सौभाग्य, आरोग्य और परम सुख प्रदान करो।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 5,
+        tocLabel: '५. प्रथम अध्याय',
+        subtitle: 'मधु-कैटभ वध एवं महामाया स्तुति',
+        title: 'प्रथम अध्याय',
+        sections: [
+          {
+            shloka: 'विश्वेश्वरीं जगद्धात्रीं स्थितिसंहारकारिणीम् ।\nनिद्रां भगवतीं विष्णोरतुलां तेजसः प्रभुः ॥',
+            bhavarth: 'ब्रह्माजी ने भगवान विष्णु के नेत्रों में स्थित योगनिद्रा महामाया की स्तुति की: हे देवि! तुम विश्व की अधीश्वरी, जगत को धारण करने वाली तथा सृष्टि की स्थिति एवं संहार करने वाली हो।'
+          },
+          {
+            shloka: 'त्वया ततश्च यत्किञ्चित् त्रातुं मामिह नार्हसि ।\nप्रबोधय महायोगं पुरुषं मधुसूदनम् ॥',
+            bhavarth: 'हे देवि! मेरे और सृष्टि की रक्षा के लिए भगवान मधुसूदन (विष्णुजी) को योगनिद्रा से जगा दीजिए, ताकि वे मधु और कैटभ का वध कर सकें।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 6,
+        tocLabel: '६. चतुर्थ अध्याय',
+        subtitle: 'शक्रादि स्तुति',
+        title: 'चतुर्थ अध्याय',
+        sections: [
+          {
+            shloka: 'या श्रीः स्वयं सुकृतिनां भवनेष्वलक्ष्मीः\nपापात्मनां कृतधियां हृदयेषु बुद्धिः ।\nश्रद्धा सतां कुलजनप्रभवस्य लज्जा\nतां त्वां नताः स्म परिपालय देवि विश्वम् ॥',
+            bhavarth: 'जो पुण्यात्माओं के घरों में स्वयं लक्ष्मी रूप से और पापियों के घरों में अलक्ष्मी रूप से स्थित हैं, जो सत्पुरुषों के हृदय में बुद्धि और श्रद्धा हैं—उन्हीं माँ भगवती को हम नमस्कार करते हैं; हे देवि! इस विश्व की रक्षा कीजिए।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 7,
+        tocLabel: '७. पञ्चम अध्याय',
+        subtitle: 'देवी की स्तुति',
+        title: 'पञ्चम अध्याय',
+        sections: [
+          {
+            shloka: 'या देवी सर्वभूतेषु चेतनेत्यभिधीयते ।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥',
+            bhavarth: 'जो देवी सभी प्राणियों में चेतना कहलाती हैं, उनको बार-बार नमस्कार है।'
+          },
+          {
+            shloka: 'बुद्धिरूपेण, निद्रारूपेण, क्षुधारूपेण,\nच्छायारूपेण, शक्तिरूपेण, शान्तिरूपेण,\nश्रद्धारूपेण, दयारूपेण, मातृरूपेण संस्थिता ।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥',
+            bhavarth: 'जो देवी सभी प्राणियों में बुद्धि, निद्रा, क्षुधा (भूख), छाया, शक्ति, शान्ति, श्रद्धा, दया और माता के रूप में विराजमान हैं, उन्हें बारम्बार नमस्कार है।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 8,
+        tocLabel: '८. सिद्ध कुञ्जिका स्तोत्रम्',
+        subtitle: '॥ श्री शिव उवाच ॥',
+        title: 'सिद्ध कुञ्जिका स्तोत्रम्',
+        sections: [
+          {
+            shloka: 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे ।\nॐ ग्लौं हुं क्लीं जूं सः\nज्वालय ज्वालय ज्वल ज्वल प्रज्वल प्रज्वल\nऐं ह्रीं क्लीं चामुण्डायै विच्चे\nज्वल हं सं लं क्षं फट् स्वाहा ॥',
+            bhavarth: 'यह नवार्ण मन्त्र सहित सिद्ध कुञ्जिका मन्त्र है। भगवान शिव ने पार्वती जी से कहा कि इस सिद्ध कुञ्जिका स्तोत्र के श्रद्धापूर्वक पाठ से दुर्गा सप्तशती के सम्पूर्ण पाठ का फल सहज प्राप्त होता है।'
+          }
+        ]
+      },
+      {
+        type: 'content',
+        pageNum: 9,
+        tocLabel: '९. क्षमा प्रार्थना एवं आरती',
+        subtitle: '॥ क्षमापणम् ॥',
+        title: 'क्षमा प्रार्थना एवं आरती',
+        sections: [
+          {
+            shloka: 'अपराधसहस्राणि क्रियन्तेऽहर्निशं मया ।\nदासोऽयमिति मां मत्वा क्षमस्व परमेश्वरि ॥',
+            bhavarth: 'हे परमेश्वरि! मुझसे रात-दिन हजारों अपराध होते रहते हैं। मुझे अपना दास समझकर मेरे उन सभी अपराधों को क्षमा करो।'
+          },
+          {
+            shloka: 'जय अम्बे गौरी, मैया जय श्यामा गौरी ।\nतुमको निशदिन ध्यावत, हरि ब्रह्मा शिवरी ॥',
+            bhavarth: 'हे माँ अम्बे गौरी! आपकी जय हो। श्री हरि, ब्रह्मा और शिवजी निरन्तर आपका ध्यान करते हैं। हे माँ, हम सब पर सदा अपनी कृपा बनाए रखें।'
+          }
+        ]
+      },
+      {
+        type: 'backcover',
+        tocLabel: '१०. अन्तिम आवरण (शुभम् भवतु)'
+      }
+    ];
+
+    // =========================================================================
+    // 2. BUILD SOLID OPAQUE PAGE SHEETS
+    // =========================================================================
+    const bookFrame = document.getElementById('bookFrame');
+    const pageCounter = document.getElementById('pageCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const tocList = document.getElementById('tocList');
+
+    let currentIndex = 0;
+    let isAnimating = false;
+    const totalPages = PAGES.length;
+    const sheetElements = [];
+
+    function renderPageHTML(page) {
+      if (page.type === 'cover') {
+        return `
+          <div class="page-face page-front">
+            <div class="cover-front">
+              <p class="cover-top-mantra">॥ ॐ श्री दुर्गायै नमः ॥</p>
+
+              <div class="cover-center">
+                <!-- Ornate Gold Inline SVG ॐ Emblem -->
+                <svg width="108" height="108" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                  <circle cx="60" cy="60" r="52" stroke="#d9a742" stroke-width="2" />
+                  <circle cx="60" cy="60" r="45" stroke="#fef08a" stroke-width="1" stroke-dasharray="3 3" />
+                  <circle cx="60" cy="60" r="38" fill="rgba(217, 167, 66, 0.1)" />
+                  <text x="60" y="76" text-anchor="middle" fill="#fef08a" font-size="50" font-family="Tiro Devanagari Sanskrit, serif">ॐ</text>
+                </svg>
+
+                <h1 class="cover-title gold-foil">श्री दुर्गा सप्तशती</h1>
+                <div class="cover-divider"></div>
+                <p class="cover-subtitle">महात्म्य, स्तोत्र एवं प्रमुख अध्याय</p>
+                <p class="cover-tag">सचित्र एवं हिन्दी भावार्थ सहित</p>
+              </div>
+
+              <p class="cover-prompt">पृष्ठ पलटने के लिए स्पर्श करें ›</p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (page.type === 'backcover') {
+        return `
+          <div class="page-face page-back">
+            <div class="cover-back">
+              <p class="cover-top-mantra">॥ इति श्री ॥</p>
+
+              <div class="cover-center">
+                <!-- Decorative Gold Lotus SVG -->
+                <svg width="112" height="90" viewBox="0 0 140 110" fill="none" aria-hidden="true">
+                  <path d="M70 16 C84 42 84 68 70 86 C56 68 56 42 70 16 Z" fill="rgba(254,240,138,0.22)" stroke="#fef08a" stroke-width="1.8" />
+                  <path d="M70 86 C48 76 34 56 32 34 C50 42 64 60 70 86 Z" fill="rgba(217,167,66,0.2)" stroke="#d9a742" stroke-width="1.6" />
+                  <path d="M70 86 C92 76 106 56 108 34 C90 42 76 60 70 86 Z" fill="rgba(217,167,66,0.2)" stroke="#d9a742" stroke-width="1.6" />
+                  <path d="M70 86 C38 88 18 72 10 52 C32 52 54 66 70 86 Z" fill="rgba(217,167,66,0.14)" stroke="#d9a742" stroke-width="1.4" />
+                  <path d="M70 86 C102 88 122 72 130 52 C108 52 86 66 70 86 Z" fill="rgba(217,167,66,0.14)" stroke="#d9a742" stroke-width="1.4" />
+                  <circle cx="70" cy="54" r="5" fill="#fef08a" />
+                </svg>
+
+                <h2 class="cover-title gold-foil">शुभम् भवतु</h2>
+                <div class="cover-divider"></div>
+                <p class="cover-subtitle">॥ श्री दुर्गायै नमः ॥</p>
+                <p class="cover-tag" style="margin-top:6px;">
+                  सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।<br/>
+                  शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥
+                </p>
+              </div>
+
+              <p class="cover-prompt">‹ पुनः मुखपृष्ठ पर जाएँ</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const sectionsHTML = page.sections.map((sec) => `
+        <div class="verse-card">
+          <div class="shloka-block">
+            <p class="shloka-text">${sec.shloka}</p>
+          </div>
+          <div class="bhavarth-block">
+            <p class="bhavarth-text"><strong>भावार्थ:</strong> ${sec.bhavarth}</p>
+          </div>
+        </div>
+      `).join('<div class="divider-ornament">❖ ❖ ❖</div>');
+
+      return `
+        <div class="page-face page-front">
+          <div class="parchment-page">
+            <div class="manuscript-border">
+              <div class="page-header">
+                <p class="page-subtitle">${page.subtitle}</p>
+                <h2 class="page-title">${page.title}</h2>
+              </div>
+
+              <div class="page-body">
+                ${sectionsHTML}
+              </div>
+
+              <div class="page-footer">
+                <span>श्री दुर्गा सप्तशती</span>
+                <span>— पृष्ठ ${page.pageNum} —</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    PAGES.forEach((page, idx) => {
+      const sheet = document.createElement('section');
+      sheet.className = 'page-sheet' + (idx === 0 ? ' is-current' : '');
+      sheet.innerHTML = renderPageHTML(page);
+
+      // Tap left 30% -> previous, tap right 70% -> next (except when selecting text or scrolling)
+      sheet.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('a')) return;
+        const rect = sheet.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x < rect.width * 0.30) {
+          goToPage(currentIndex - 1);
+        } else {
+          goToPage(currentIndex + 1);
+        }
+      });
+
+      bookFrame.appendChild(sheet);
+      sheetElements.push(sheet);
+
+      // Populate TOC item
+      const tocItem = document.createElement('button');
+      tocItem.type = 'button';
+      tocItem.className = 'toc-item' + (idx === 0 ? ' active-item' : '');
+      tocItem.innerHTML = `<span>${page.tocLabel}</span><span>›</span>`;
+      tocItem.addEventListener('click', () => {
+        closeToc();
+        jumpToPage(idx);
+      });
+      tocList.appendChild(tocItem);
+    });
+
+    function updateUI() {
+      pageCounter.textContent = `पृष्ठ ${currentIndex + 1} / ${totalPages}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalPages - 1;
+
+      const tocButtons = tocList.querySelectorAll('.toc-item');
+      tocButtons.forEach((btn, i) => {
+        btn.classList.toggle('active-item', i === currentIndex);
+      });
+    }
+
+    function clearSheetClasses(el) {
+      el.classList.remove('is-current', 'is-flipping-out-next', 'is-flipping-in-prev');
+    }
+
+    function goToPage(targetIdx) {
+      if (isAnimating) return;
+      if (targetIdx < 0 || targetIdx >= totalPages || targetIdx === currentIndex) return;
+
+      isAnimating = true;
+      const oldSheet = sheetElements[currentIndex];
+      const newSheet = sheetElements[targetIdx];
+      const goingForward = targetIdx > currentIndex;
+
+      if (goingForward) {
+        // Place new page solidly underneath, flip old page away
+        clearSheetClasses(newSheet);
+        newSheet.classList.add('is-current');
+        clearSheetClasses(oldSheet);
+        oldSheet.classList.add('is-flipping-out-next');
+
+        setTimeout(() => {
+          clearSheetClasses(oldSheet);
+          currentIndex = targetIdx;
+          isAnimating = false;
+          playBellChime();
+          updateUI();
+        }, 590);
+      } else {
+        // Keep old page solidly underneath, flip previous page in from left
+        clearSheetClasses(oldSheet);
+        oldSheet.classList.add('is-current');
+        clearSheetClasses(newSheet);
+        newSheet.classList.add('is-flipping-in-prev');
+
+        setTimeout(() => {
+          clearSheetClasses(oldSheet);
+          clearSheetClasses(newSheet);
+          newSheet.classList.add('is-current');
+          currentIndex = targetIdx;
+          isAnimating = false;
+          playBellChime();
+          updateUI();
+        }, 590);
+      }
+    }
+
+    function jumpToPage(targetIdx) {
+      if (targetIdx === currentIndex) return;
+      sheetElements.forEach((el) => clearSheetClasses(el));
+      currentIndex = targetIdx;
+      sheetElements[currentIndex].classList.add('is-current');
+      playBellChime();
+      updateUI();
+    }
+
+    prevBtn.addEventListener('click', () => goToPage(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goToPage(currentIndex + 1));
+
+    // Keyboard & Touch Swipe Navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToPage(currentIndex + 1);
+      if (e.key === 'ArrowLeft') goToPage(currentIndex - 1);
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    bookFrame.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    bookFrame.addEventListener('touchend', (e) => {
+      const dx = touchStartX - e.changedTouches[0].clientX;
+      const dy = touchStartY - e.changedTouches[0].clientY;
+      // Only flip when horizontal swipe clearly exceeds vertical scroll
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx > 0) goToPage(currentIndex + 1);
+        else goToPage(currentIndex - 1);
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 3. TOC, Language Mode, Font Size, Bell Chime & WhatsApp Share
+    // =========================================================================
+    const tocBtn = document.getElementById('tocBtn');
+    const closeTocBtn = document.getElementById('closeTocBtn');
+    const tocBackdrop = document.getElementById('tocBackdrop');
+
+    function openToc() { tocBackdrop.classList.add('open'); }
+    function closeToc() { tocBackdrop.classList.remove('open'); }
+
+    tocBtn.addEventListener('click', openToc);
+    closeTocBtn.addEventListener('click', closeToc);
+    tocBackdrop.addEventListener('click', (e) => {
+      if (e.target === tocBackdrop) closeToc();
+    });
+
+    // Language Mode Toggle
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.body.className = `mode-${mode}`;
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === mode);
+        });
+      });
+    });
+
+    // Font Size Controls
+    let fontScale = 1;
+    document.getElementById('fontIncBtn').addEventListener('click', () => {
+      fontScale = Math.min(1.4, +(fontScale + 0.1).toFixed(2));
+      document.documentElement.style.setProperty('--font-scale', fontScale);
+    });
+    document.getElementById('fontDecBtn').addEventListener('click', () => {
+      fontScale = Math.max(0.85, +(fontScale - 0.1).toFixed(2));
+      document.documentElement.style.setProperty('--font-scale', fontScale);
+    });
+
+    // Gentle Web Audio Temple Bell Chime
+    let bellEnabled = false;
+    let audioCtx = null;
+    const bellBtn = document.getElementById('bellBtn');
+
+    bellBtn.addEventListener('click', () => {
+      bellEnabled = !bellEnabled;
+      bellBtn.classList.toggle('active', bellEnabled);
+      if (bellEnabled) playBellChime();
+    });
+
+    function playBellChime() {
+      if (!bellEnabled) return;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1046.5, now); // C6 soft bell tone
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.15);
+    }
+
+    // WhatsApp Share Link
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const shareMessage = encodeURIComponent(
+      '🙏🌺 *श्री दुर्गा सप्तशती* (3D डिजिटल पुस्तक)\n\n' +
+      'संस्कृत मूल पाठ एवं हिन्दी भावार्थ सहित पन्ने पलटने वाली पवित्र पुस्तक।\n\n' +
+      'यहाँ खोलें: ' + window.location.href
+    );
+    whatsappBtn.href = `https://wa.me/?text=${shareMessage}`;
+
+    updateUI();
+  </script>
+</body>
+</html>
